@@ -53,7 +53,26 @@ class Platformer extends Phaser.Scene {
         // TODO: put water bubble particle effect here
         // It's OK to have it start running
         ////////////////////
-
+        this.waterTiles.forEach(tile => {           //  For each tile
+            this.time.delayedCall(Phaser.Math.Between(0, 2000), () => { //  So that the particles spawn at random times
+                this.add.particles(                     
+                    tile.pixelX + tile.width / 2,       //  Sets the positiong to originate from the center of the tile
+                    tile.pixelY,                        //  Top edge of the tile 
+                    "kenny-particles",                  //  The name of the sprite
+                    {                                   //  Praticle configuration
+                        frame: "circle_01.png",         //  Which frame
+                        speed:  { min: 20, max: 100 },   //  The speed range of the particles
+                        lifespan: 500,                  //  How long the particle lives for in milliseconds
+                        gravityY: -500,                 //  Negative gravity to pull it up
+                        frequency: 2000,                 //  Particle is emitted every 600 milliseconds
+                        blendMode: 'ADD',               //  Makes overlapping particles glow (as opposed to staying the same shade)
+                        scale: { start: 0.0175, end: 0.0 },//  Particle starts big and shrinks
+                        emitting: true,                 //  Start emitting particles ASAP
+                    }
+                );
+            })
+            
+        });
 
         // set up player avatar
         my.sprite.player = this.physics.add.sprite(30, 345, "platformer_characters", "tile_0000.png");
@@ -64,6 +83,16 @@ class Platformer extends Phaser.Scene {
 
         // TODO: create coin collect particle effect here
         // Important: make sure it's not running
+        let coinEmitter = this.add.particles(0, 0, "kenny-particles", {
+            frame: 'star_07.png',
+            speed: { min: 100, max: 300 },
+            lifespan: 500,
+            gravityY: 100,
+            quantity: 1,
+            blendMode: 'ADD',
+            scale: { start: 0.1, end: 0.0 },
+            emitting: false
+        });
 
 
         // Coin collision handler
@@ -72,7 +101,8 @@ class Platformer extends Phaser.Scene {
             ////////////////////
             // TODO: start the coin collect particle effect here
             ////////////////////
-
+         coinEmitter.setPosition(obj2.x, obj2.y);
+         coinEmitter.explode();
         });
 
         // set up Phaser-provided cursor key input
